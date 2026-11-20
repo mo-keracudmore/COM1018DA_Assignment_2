@@ -2,7 +2,7 @@
 
 ## Task Outline
 
-See Task 1: Roofing Slate Calculation in [Assignment Brief](/documentation/COM1018DA-Programming-Assignment-TWO-202627-V3.pdf)
+See Task 1: Roofing Slate Calculation in [Assignment Brief](../documentation/COM1018DA-Programming-Assignment-TWO-202627-V3.pdf)
 
 ## About the Program
 
