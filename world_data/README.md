@@ -50,3 +50,5 @@ The generated plots include the corresponding source URLs and license attributio
 * [pycountry](https://pypi.org/project/pycountry/) - lists and validates country codes.
 * [pandas](https://pypi.org/project/pandas/) - reads and processes the CSV data.
 * [matplotlib](https://pypi.org/project/matplotlib/) - generates the plots.
+
+        # countries 3 letter codes are ISO 3166-1 alpha-3 codes - see https://www.iso.org/iso-3166-country-codes.html
