@@ -11,24 +11,24 @@ UK_COUNTRY_CODE: str = "GBR"
 
 DECADES: list[tuple[int, int]] = [(1961, 1970), (1971, 1980), (1981, 1990), (1991, 2000), (2001, 2010), (2011, 2020)]
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
-OUTPUT_DIR = BASE_DIR / "output_files"
+BASE_DIR: Path = Path(__file__).resolve().parent
+DATA_DIR: Path = BASE_DIR / "data"
+OUTPUT_DIR: Path = BASE_DIR / "output_files"
 
-POPULATION_DATA_FILE = DATA_DIR / "World_Population_data_V2.csv"
-LIFE_EXPECTANCY_DATA_FILE = DATA_DIR / "World_Life_Expectancy_V2.csv"
+POPULATION_DATA_FILE: Path = DATA_DIR / "World_Population_data_V2.csv"
+LIFE_EXPECTANCY_DATA_FILE: Path = DATA_DIR / "World_Life_Expectancy_V2.csv"
 
-LIFE_EXPECTANCY_OUTPUT_FILE = OUTPUT_DIR / "Life_Expectancy.txt"
-POPULATION_OUTPUT_FILE = OUTPUT_DIR / "Population.txt"
-POPULATION_OUTPUT_PLOT = OUTPUT_DIR / "Population.png"
-LIFE_EXPECTANCY_OUTPUT_PLOT = OUTPUT_DIR / "Life_Expectancy.png"
+LIFE_EXPECTANCY_OUTPUT_FILE: Path = OUTPUT_DIR / "Life_Expectancy.txt"
+POPULATION_OUTPUT_FILE: Path = OUTPUT_DIR / "Population.txt"
+POPULATION_OUTPUT_PLOT: Path = OUTPUT_DIR / "Population.png"
+LIFE_EXPECTANCY_OUTPUT_PLOT: Path = OUTPUT_DIR / "Life_Expectancy.png"
 
-LIFE_EXPECTANCY_SOURCE_URL = "https://data.worldbank.org/indicator/SP.DYN.LE00.IN?locations=1W"
-POPULATION_SOURCE_URL = "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=1W"
+LIFE_EXPECTANCY_SOURCE_URL: str = "https://data.worldbank.org/indicator/SP.DYN.LE00.IN?locations=1W"
+POPULATION_SOURCE_URL: str = "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=1W"
 
 
 def load_data_file(file: Path) -> pd.DataFrame:
-    """"""
+    """Loads a CSV data file into a pandas DataFrame."""
     # TODO add exception handling here - what if the file doesnt exist
     if not file.exists():
         raise FileNotFoundError(f"The file {file} does not exist.")
@@ -37,7 +37,10 @@ def load_data_file(file: Path) -> pd.DataFrame:
 
 
 def validate_country_code(population_data: pd.DataFrame, life_expectancy_data: pd.DataFrame) -> str:
-    """"""
+    """
+    Validates the user input for a country code, ensures it is not the UK and it exists in the data files with
+    available data for years.
+    """
     while True:
         user_country: str = input("Enter the 3-letter code of the country to compare with the UK, or type 'list countries' to see all options: ").strip().upper()
         
@@ -71,14 +74,14 @@ def validate_country_code(population_data: pd.DataFrame, life_expectancy_data: p
 
 
 def get_country_rows(country_code: str, data_file: pd.DataFrame, ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """"""
+    """returns the rows for the specified country and the UK from the given data file."""
     country_row = data_file[data_file["Country Code"] == country_code]
     uk_row = data_file[data_file["Country Code"] == UK_COUNTRY_CODE]
     return country_row, uk_row
 
 
 def calculate_percentage_increase(country_row: pd.DataFrame, uk_row: pd.DataFrame, output_file: str):
-    """"""
+    """Calculates the percentage increase for each decade for the specified country and the UK, and writes the results to the output file."""
     results: list[tuple[int, int, float, float]] = []
 
     # Get row data for user country and UK
@@ -149,18 +152,20 @@ def calculate_percentage_increase(country_row: pd.DataFrame, uk_row: pd.DataFram
             uk_percentage_increase,
         ))
 
+    # Writes the population increase data to an output file with headers of Decade, Country Name, and UK
+    # Decades values are shown to 2 decimal places
     with open(output_file, "w") as f:
         f.write(f"Decade\t{country['Country Name']}\tUK\n")
         for start_year, end_year, country_pct, uk_pct in results:
             f.write(f"{start_year}-{end_year}\t{country_pct:.2f}\t{uk_pct:.2f}\n")
 
 
-def create_plot(file, plot_type, output_plot_file, source_url):
-    """"""
+def create_plot(file: Path, plot_type: str, output_plot_file: Path, source_url: str) -> None:
+    """Creates plots for the percentage increase data from the given file."""
     # initialise the lists to store the decades and percentage increase values
-    decades = []
-    user_percentage_increase = []
-    uk_percentage_increase = []
+    decades: list = []
+    user_percentage_increase: list = []
+    uk_percentage_increase: list = []
 
     with open(file, "r") as f:
         lines = f.readlines()

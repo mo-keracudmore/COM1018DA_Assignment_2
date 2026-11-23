@@ -35,25 +35,6 @@ def test_load_data_file_file_not_found():
         load_data_file(INPUT_DATA_DIR / "non_existent_file.csv")
 
 
-def test_validate_country_code_invalid_country_code(monkeypatch, test_data, capsys):
-    # two inputs provided by user: first to choose an invalid country code (AAA)
-    # the second a valid country to allow the function to complete and return
-    mock_input = Mock(side_effect=["AAA", "ZWE"])
-    monkeypatch.setattr("builtins.input", mock_input)
-
-    result = validate_country_code(test_data, test_data)
-
-    # Get the output printed to the console and split it into lines
-    output_lines = capsys.readouterr().out.splitlines()
-
-    # check the output matches the expected list of countries followed by the selected country message from the second input
-    assert output_lines == [
-        "Invalid country code. Please try again.",
-        "Selected country: ZWE",
-    ]
-    assert result == "ZWE"
-
-
 def test_validate_country_code_user_lists_countries(monkeypatch, test_data, capsys):
     # two inputs provided by user: first to list countries,
     # the second a valid country code to allow the function to complete and return
@@ -73,61 +54,6 @@ def test_validate_country_code_user_lists_countries(monkeypatch, test_data, caps
     assert result == "ZWE"
 
 
-def test_validate_country_code_user_selects_uk(monkeypatch, test_data, capsys):
-    # two inputs provided by user: first to choose UK (GBR), second to allow the function to complete and return
-    mock_input = Mock(side_effect=["GBR", "ZWE"])
-    monkeypatch.setattr("builtins.input", mock_input)
-
-    result = validate_country_code(test_data, test_data)
-
-    # Get the output printed to the console and split it into lines
-    output_lines = capsys.readouterr().out.splitlines()
-
-    # check the output matches the expected list of countries followed by the selected country message from the second input
-    assert output_lines == [
-        "Sorry, you cannot select the UK. Please try again.",
-        "Selected country: ZWE",
-    ]
-    assert result == "ZWE"
-
-
-def test_validate_country_code_valid_country_code_country_not_in_data_file(monkeypatch, test_data, capsys):
-    # two inputs provided by user: first to choose an invalid country code that doesn't exist in data file (USA)
-    # the second a valid country to allow the function to complete and return
-    mock_input = Mock(side_effect=["USA", "ZWE"])
-    monkeypatch.setattr("builtins.input", mock_input)
-
-    result = validate_country_code(test_data, test_data)
-
-    # Get the output printed to the console and split it into lines
-    output_lines = capsys.readouterr().out.splitlines()
-
-    # check the output matches the expected list of countries followed by the selected country message from the second input
-    assert output_lines == [
-        "Sorry there is no data for this country. Please try again.",
-        "Selected country: ZWE",
-    ]
-    assert result == "ZWE"
-
-
-def test_validate_country_code_valid_country_code_country_data_file_no_years_values(monkeypatch, test_data, capsys):
-    # two inputs provided by user: first to choose an country code that doesn't have years values in data file (ABW)
-    # the second a valid country to allow the function to complete and return
-    mock_input = Mock(side_effect=["ABW", "ZWE"])
-    monkeypatch.setattr("builtins.input", mock_input)
-
-    result = validate_country_code(test_data, test_data)
-
-    # Get the output printed to the console and split it into lines
-    output_lines = capsys.readouterr().out.splitlines()
-
-    # check the output matches the expected list of countries followed by the selected country message from the second input
-    assert output_lines == [
-        "Sorry there is no data for this country. Please try again.",
-        "Selected country: ZWE",
-    ]
-    assert result == "ZWE"
-
 
 def test_validate_country_code_valid_country_code_country_in_data_file(monkeypatch, test_data, capsys):
     mock_input = Mock(return_value="ZWE")
@@ -138,9 +64,36 @@ def test_validate_country_code_valid_country_code_country_in_data_file(monkeypat
     # Get the output printed to the console and split it into lines
     output_lines = capsys.readouterr().out.splitlines()
 
-    # check the output matches the expected list of countries followed by the selected country message from the second input
+    # check output matches the expected list of countries followed by the selected country message from the second input
     assert output_lines == ["Selected country: ZWE"]
     assert result == "ZWE"
+
+
+# Use pytest parametrize to test multiple invalid input scenarios for validate_country_code function, following by a
+# valid input to complete the function
+@pytest.mark.parametrize(
+    ("first_input", "expected_message"),
+    [
+        pytest.param("AAA", "Invalid country code. Please try again.",
+                     id="invalid-country-code"),
+        pytest.param("GBR", "Sorry, you cannot select the UK. Please try again.",
+                     id="uk-selected"),
+        pytest.param("USA", "Sorry there is no data for this country. Please try again.",
+                     id="valid-country-but-country-not-in-data-file"),
+        pytest.param("ABW", "Sorry there is no data for this country. Please try again.",
+                     id="valid-country-has-no-year-values-in-data-file"),
+    ],
+)
+def test_validate_country_code_after_invalid_input(first_input, expected_message, monkeypatch, test_data, capsys):
+    """Test different invalid input scenarios for validate_country_code function followed by a valid input."""
+    monkeypatch.setattr("builtins.input", Mock(side_effect=[first_input, "ZWE"]))
+
+    result = validate_country_code(test_data, test_data)
+    output_lines = capsys.readouterr().out.splitlines()
+
+    assert output_lines == [expected_message, "Selected country: ZWE"]
+    assert result == "ZWE"
+
 
 def test_get_country_rows(test_data):
     country_rows, uk_rows = get_country_rows("ZWE", test_data)
