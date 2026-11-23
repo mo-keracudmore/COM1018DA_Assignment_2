@@ -1,11 +1,13 @@
 from unittest.mock import Mock
+
 import pytest
+
 # Following python best practices, explicitly import only the required functions.
 from roof_slates.roof_slates import (
-    validate_user_dimension,
-    get_slate_size,
     calculate_slates_required,
-    display_slate_requirements
+    display_slate_requirements,
+    get_slate_size,
+    validate_user_dimension,
 )
 
 
@@ -24,7 +26,9 @@ def test_validate_user_dimension_valid_input(monkeypatch):
         ("0.5", "Please enter a value greater than or equal to 1.0."),
     ],
 )
-def test_validate_user_dimension_invalid_inputs(monkeypatch, capsys, invalid_input, expected_message):
+def test_validate_user_dimension_invalid_inputs(
+    monkeypatch, capsys, invalid_input, expected_message
+):
     # The function retries, so providing a valid second input to allow function to return.
     mock_input = Mock(side_effect=[invalid_input, "10.2"])
     monkeypatch.setattr("builtins.input", mock_input)
@@ -60,13 +64,14 @@ def test_get_slate_size_user_quits(monkeypatch):
     result = get_slate_size()
     assert result is None
 
+
 def test_calculate_slates_required():
     result = calculate_slates_required(5.6, 6.7, 1)
-    assert result == (13, 19, {'height_in': 24, 'length_in': 12})
+    assert result == (13, 19, {"height_in": 24, "length_in": 12})
 
 
 def test_display_slate_requirements(capsys):
-    display_slate_requirements(5.6, 6.7, 13, 19, {'height_in': 24, 'length_in': 12})
+    display_slate_requirements(5.6, 6.7, 13, 19, {"height_in": 24, "length_in": 12})
     expected_requirements = (
         "\n"
         "Roof length = 5.6 metres.\n"
@@ -75,4 +80,3 @@ def test_display_slate_requirements(capsys):
         "247 24 x 12 inches slates required."
     )
     assert expected_requirements in capsys.readouterr().out
- 

@@ -1,10 +1,15 @@
+from pathlib import Path
 from unittest.mock import Mock
+
 import pytest
+
 # Following python best practices, explicitly import only the required functions.
 from world_data.world_data import (
-    load_data_file, validate_country_code, get_country_rows, calculate_percentage_increase
-    )
-from pathlib import Path
+    calculate_percentage_increase,
+    get_country_rows,
+    load_data_file,
+    validate_country_code,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 INPUT_DATA_DIR = BASE_DIR / "test_data/input"
@@ -47,15 +52,18 @@ def test_validate_country_code_user_lists_countries(monkeypatch, test_data, caps
     output_lines = capsys.readouterr().out.splitlines()
 
     # Get the expected list of countries from the output file and split into lines
-    expected_country_lines = LIST_COUNTRIES_OUTPUT.read_text(encoding="utf-8").splitlines()
+    expected_country_lines = LIST_COUNTRIES_OUTPUT.read_text(
+        encoding="utf-8"
+    ).splitlines()
 
     # check the output matches the expected list of countries followed by the selected country message from the second input
     assert output_lines == expected_country_lines + ["Selected country: ZWE"]
     assert result == "ZWE"
 
 
-
-def test_validate_country_code_valid_country_code_country_in_data_file(monkeypatch, test_data, capsys):
+def test_validate_country_code_valid_country_code_country_in_data_file(
+    monkeypatch, test_data, capsys
+):
     mock_input = Mock(return_value="ZWE")
     monkeypatch.setattr("builtins.input", mock_input)
 
@@ -74,17 +82,29 @@ def test_validate_country_code_valid_country_code_country_in_data_file(monkeypat
 @pytest.mark.parametrize(
     ("first_input", "expected_message"),
     [
-        pytest.param("AAA", "Invalid country code. Please try again.",
-                     id="invalid-country-code"),
-        pytest.param("GBR", "Sorry, you cannot select the UK. Please try again.",
-                     id="uk-selected"),
-        pytest.param("USA", "Sorry there is no data for this country. Please try again.",
-                     id="valid-country-but-country-not-in-data-file"),
-        pytest.param("ABW", "Sorry there is no data for this country. Please try again.",
-                     id="valid-country-has-no-year-values-in-data-file"),
+        pytest.param(
+            "AAA", "Invalid country code. Please try again.", id="invalid-country-code"
+        ),
+        pytest.param(
+            "GBR",
+            "Sorry, you cannot select the UK. Please try again.",
+            id="uk-selected",
+        ),
+        pytest.param(
+            "USA",
+            "Sorry there is no data for this country. Please try again.",
+            id="valid-country-but-country-not-in-data-file",
+        ),
+        pytest.param(
+            "ABW",
+            "Sorry there is no data for this country. Please try again.",
+            id="valid-country-has-no-year-values-in-data-file",
+        ),
     ],
 )
-def test_validate_country_code_after_invalid_input(first_input, expected_message, monkeypatch, test_data, capsys):
+def test_validate_country_code_after_invalid_input(
+    first_input, expected_message, monkeypatch, test_data, capsys
+):
     """Test different invalid input scenarios for validate_country_code function followed by a valid input."""
     monkeypatch.setattr("builtins.input", Mock(side_effect=[first_input, "ZWE"]))
 
@@ -117,7 +137,6 @@ def test_get_country_rows(test_data):
             "2001-2010\t11.57\t6.17\n"
             "2011-2020\t14.21\t5.50\n",
             id="zimbabwe-all-decade-start-and-end-years-present",
-
         ),
         pytest.param(
             "AFG",
@@ -129,7 +148,6 @@ def test_get_country_rows(test_data):
             "2001-2010\t28.48\t6.17\n"
             "2011-2020\t23.87\t5.50\n",
             id="afghanistan-decade-first-and-last-years-missing",
-
         ),
         pytest.param(
             "CHN",
@@ -166,7 +184,9 @@ def test_get_country_rows(test_data):
         ),
     ],
 )
-def test_calculate_percentage_increase(test_data, tmp_path, country_code, expected_text):
+def test_calculate_percentage_increase(
+    test_data, tmp_path, country_code, expected_text
+):
     country_rows, uk_rows = get_country_rows(country_code, test_data)
     output_file = tmp_path / "results.txt"
 
