@@ -89,16 +89,20 @@ def calculate_slates_required(
 
 
 def display_slate_requirements(
-        roof_length: float, roof_height: float, rows: int, slates_per_row: int, slate_dimensions: dict[str, int]
-    ) -> None:
+    roof_length: float,
+    roof_height: float,
+    rows: int,
+    slates_per_row: int,
+    slate_dimensions: dict[str, int],
+) -> None:
     """Display the slate requirements for the roof."""
     print(
-            "\n"
-            f"Roof length = {roof_length} metres.\n"
-            f"Roof height = {roof_height} metres.\n"
-            f"{rows} rows x {slates_per_row} slates.\n"
-            f"{rows * slates_per_row} {slate_dimensions['height_in']} x {slate_dimensions['length_in']} inches slates required."
-        )
+        "\n"
+        f"Roof length = {roof_length} metres.\n"
+        f"Roof height = {roof_height} metres.\n"
+        f"{rows} rows x {slates_per_row} slates.\n"
+        f"{rows * slates_per_row} {slate_dimensions['height_in']} x {slate_dimensions['length_in']} inches slates required."
+    )
 
 
 def main() -> None:
@@ -118,7 +122,9 @@ def main() -> None:
         roof_length, roof_height, slate_size
     )
 
-    display_slate_requirements(roof_length, roof_height, rows, slates_per_row, slate_dimensions)
+    display_slate_requirements(
+        roof_length, roof_height, rows, slates_per_row, slate_dimensions
+    )
 
 
 if __name__ == "__main__":
