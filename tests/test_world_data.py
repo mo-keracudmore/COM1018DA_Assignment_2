@@ -6,6 +6,7 @@ import pytest
 # Following python best practices, explicitly import only the required functions.
 from world_data.world_data import (
     calculate_percentage_increase,
+    create_plot,
     get_country_rows,
     load_data_file,
     validate_country_code,
@@ -13,23 +14,21 @@ from world_data.world_data import (
 
 BASE_DIR = Path(__file__).resolve().parent
 INPUT_DATA_DIR = BASE_DIR / "test_data/input"
-OUTPUT_DATA_DIR = BASE_DIR / "test_data/output"
-
-
-TEST_DATA = INPUT_DATA_DIR / "test_csv_data.csv"
-LIST_COUNTRIES_OUTPUT = OUTPUT_DATA_DIR / "list_countries_output.txt"
+EXPECTED_OUTPUT_DIR = BASE_DIR / "test_data/output"
+TEST_DATA_FILE = INPUT_DATA_DIR / "test_csv_data.csv"
+LIST_COUNTRIES_EXPECTED_OUTPUT = EXPECTED_OUTPUT_DIR / "list_countries_output.txt"
 
 
 # TODO: decide if I should scope this to module as the file is only read and not updated
 # pytest fixture used to load test data from the CSV file, pytest will provide it to tests - avoids repeated loading in each test function
 @pytest.fixture
-def test_data():
-    return load_data_file(TEST_DATA)
+def load_test_data():
+    return load_data_file(TEST_DATA_FILE)
 
 
 # Note this test doesn't use the pytest fixture for test data as it is directly testing the loader
 def test_load_data_file_successful():
-    df = load_data_file(TEST_DATA)
+    df = load_data_file(TEST_DATA_FILE)
     assert df is not None
     # TODO check contents match
 
@@ -40,19 +39,19 @@ def test_load_data_file_file_not_found():
         load_data_file(INPUT_DATA_DIR / "non_existent_file.csv")
 
 
-def test_validate_country_code_user_lists_countries(monkeypatch, test_data, capsys):
+def test_validate_country_code_user_lists_countries(monkeypatch, load_test_data, capsys):
     # two inputs provided by user: first to list countries,
     # the second a valid country code to allow the function to complete and return
     mock_input = Mock(side_effect=["list countries", "ZWE"])
     monkeypatch.setattr("builtins.input", mock_input)
 
-    result = validate_country_code(test_data, test_data)
+    result = validate_country_code(load_test_data, load_test_data)
 
     # Get the output printed to the console and split it into lines
     output_lines = capsys.readouterr().out.splitlines()
 
     # Get the expected list of countries from the output file and split into lines
-    expected_country_lines = LIST_COUNTRIES_OUTPUT.read_text(
+    expected_country_lines = LIST_COUNTRIES_EXPECTED_OUTPUT.read_text(
         encoding="utf-8"
     ).splitlines()
 
@@ -62,12 +61,12 @@ def test_validate_country_code_user_lists_countries(monkeypatch, test_data, caps
 
 
 def test_validate_country_code_valid_country_code_country_in_data_file(
-    monkeypatch, test_data, capsys
+    monkeypatch, load_test_data, capsys
 ):
     mock_input = Mock(return_value="ZWE")
     monkeypatch.setattr("builtins.input", mock_input)
 
-    result = validate_country_code(test_data, test_data)
+    result = validate_country_code(load_test_data, load_test_data)
 
     # Get the output printed to the console and split it into lines
     output_lines = capsys.readouterr().out.splitlines()
@@ -103,20 +102,20 @@ def test_validate_country_code_valid_country_code_country_in_data_file(
     ],
 )
 def test_validate_country_code_after_invalid_input(
-    first_input, expected_message, monkeypatch, test_data, capsys
+    first_input, expected_message, monkeypatch, load_test_data, capsys
 ):
     """Test different invalid input scenarios for validate_country_code function followed by a valid input."""
     monkeypatch.setattr("builtins.input", Mock(side_effect=[first_input, "ZWE"]))
 
-    result = validate_country_code(test_data, test_data)
+    result = validate_country_code(load_test_data, load_test_data)
     output_lines = capsys.readouterr().out.splitlines()
 
     assert output_lines == [expected_message, "Selected country: ZWE"]
     assert result == "ZWE"
 
 
-def test_get_country_rows(test_data):
-    country_rows, uk_rows = get_country_rows("ZWE", test_data)
+def test_get_country_rows(load_test_data):
+    country_rows, uk_rows = get_country_rows("ZWE", load_test_data)
 
     # check that the returned dataframes contain the correct country codes
     assert country_rows["Country Code"].tolist() == ["ZWE"]
@@ -185,11 +184,68 @@ def test_get_country_rows(test_data):
     ],
 )
 def test_calculate_percentage_increase(
-    test_data, tmp_path, country_code, expected_text
+    load_test_data, tmp_path, country_code, expected_text
 ):
-    country_rows, uk_rows = get_country_rows(country_code, test_data)
+    country_rows, uk_rows = get_country_rows(country_code, load_test_data)
     output_file = tmp_path / "results.txt"
 
     calculate_percentage_increase(country_rows, uk_rows, str(output_file))
 
     assert output_file.read_text(encoding="utf-8") == expected_text
+
+
+# Pytest decorator that compares the generated test plot image against a baseline image (stored in tests/baseline)
+# See documentation: https://pytest-mpl.readthedocs.io/en/stable/image_mode.html
+@pytest.mark.mpl_image_compare
+def test_create_plot(tmp_path):
+    # Set up input file with content and output file path for use in the test.
+    input_file = tmp_path / "country_data.txt"
+    input_file.write_text(
+        "Decade\tZimbabwe\tUK\n"
+        "1961-1970\t32.71\t5.42\n"
+        "1971-1980\t31.01\t0.75\n"
+        "1981-1990\t35.19\t1.62\n"
+        "1991-2000\t14.29\t2.56\n"
+        "2001-2010\t11.57\t6.17\n"
+        "2011-2020\t14.21\t5.50\n",
+        encoding="utf-8"
+    )
+    output_plot_file = tmp_path / "plot.png"
+
+    fig = create_plot(input_file, "Population", output_plot_file, "http://example-test-url.com")
+    ax = fig.axes[0]
+
+    # Checks the x-axis, y-axis, and tick labels.
+    assert ax.get_xlabel() == "Decade"
+    assert ax.get_ylabel() == "Population Percentage Increase"
+    assert [label.get_text() for label in ax.get_xticklabels()] == [
+        "1961-1970",
+        "1971-1980",
+        "1981-1990",
+        "1991-2000",
+        "2001-2010",
+        "2011-2020",
+    ]
+
+    # Checks the legend is created with the correct labels.
+    legend = ax.get_legend()
+    assert legend is not None
+    assert [text.get_text() for text in legend.get_texts()] == ["Zimbabwe", "UK"]
+
+    # Checks the title and source text.
+    assert [text.get_text() for text in fig.texts] == [
+        "Population Percentage Increase by Decade",
+        "Source Data: World Bank. Licensed under CC BY 4.0. http://example-test-url.com",
+    ]
+
+    # Checks the plots match the input data.
+    assert [line.get_ydata().tolist() for line in ax.lines] == [
+        [32.71, 31.01, 35.19, 14.29, 11.57, 14.21],
+        [5.42, 0.75, 1.62, 2.56, 6.17, 5.50],
+    ]
+
+    # Checks that an output file was created with content.
+    # figure returned to allow mpl_image_compare to compare against baseline image.
+    assert output_plot_file.exists()
+    assert output_plot_file.stat().st_size > 0
+    return fig
