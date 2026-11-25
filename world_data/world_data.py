@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 import pandas as pd
 import pycountry
@@ -40,24 +41,21 @@ POPULATION_SOURCE_URL: str = (
 
 def load_data_file(file: Path) -> pd.DataFrame:
     """Loads a CSV data file into a pandas DataFrame."""
-    # TODO add exception handling here - what if the file doesnt exist
     if not file.exists():
         raise FileNotFoundError(f"The file {file} does not exist.")
+    
     # Using skiprows=4 to skip the first 4 rows as this data is not part of the table
     return pd.read_csv(file, skiprows=4)
 
 
-def validate_country_code(
-    population_data: pd.DataFrame, life_expectancy_data: pd.DataFrame
-) -> str:
+def validate_country_code(population_data: pd.DataFrame, life_expectancy_data: pd.DataFrame) -> str:
     """
     Validates the user input for a country code, ensures it is not the UK and it exists in the data files with
     available data for years.
     """
     while True:
-        user_country: str = (
-            input(
-                "Enter the 3-letter code of the country to compare with the UK, or type 'list countries' to see all options: "
+        user_country: str = (input(
+            "Enter the 3-letter code of the country to compare with the UK, or type 'list countries' to see all options: "
             )
             .strip()
             .upper()
@@ -87,7 +85,8 @@ def validate_country_code(
 
             # all year values are missing
             # TODO this could be brittle if the data format changes - should I just be checking years in range of DECADES
-            # Check if all year values are missing for either country by getting the country row and reading columns 4 or later (which correspond to the years)
+            # Check if all year values are missing for either country by getting the country row and reading columns 4
+            # onwards (these columns correspond to the years)
             elif (
                 population_country.iloc[0, 4:].isna().all()
                 or life_country.iloc[0, 4:].isna().all()
@@ -99,20 +98,18 @@ def validate_country_code(
                 return user_country
 
 
-def get_country_rows(
-    country_code: str,
-    data_file: pd.DataFrame,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+def get_country_rows(country_code: str, data_file: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """returns the rows for the specified country and the UK from the given data file."""
     country_row = data_file[data_file["Country Code"] == country_code]
     uk_row = data_file[data_file["Country Code"] == UK_COUNTRY_CODE]
     return country_row, uk_row
 
 
-def calculate_percentage_increase(
-    country_row: pd.DataFrame, uk_row: pd.DataFrame, output_file: str
-):
-    """Calculates the percentage increase for each decade for the specified country and the UK, and writes the results to the output file."""
+def calculate_percentage_increase(country_row: pd.DataFrame, uk_row: pd.DataFrame, output_file: str) -> None:
+    """
+    Calculates the percentage increase for each decade for the specified country and the UK,
+    and writes the results to the output file.
+    """
     results: list[tuple[int, int, float, float]] = []
 
     # Get row data for user country and UK
@@ -183,16 +180,14 @@ def calculate_percentage_increase(
         )
 
     # Writes the population increase data to an output file with headers of Decade, Country Name, and UK
-    # Decades values are shown to 2 decimal places
+    # (plot values for percentage increase are saved to 2 decimal places)
     with open(output_file, "w") as f:
         f.write(f"Decade\t{country['Country Name']}\tUK\n")
         for start_year, end_year, country_pct, uk_pct in results:
             f.write(f"{start_year}-{end_year}\t{country_pct:.2f}\t{uk_pct:.2f}\n")
 
 
-def create_plot(
-    file: Path, plot_type: str, output_plot_file: Path, source_url: str
-) -> None:
+def create_plot(file: Path, plot_type: str, output_plot_file: Path, source_url: str) -> Figure:
     """Creates plots for the percentage increase data from the given file."""
     # initialise the lists to store the decades and percentage increase values
     decades: list = []
@@ -212,13 +207,8 @@ def create_plot(
     # layout="constrained" prevents clipping of decade labels.
     fig, ax = plt.subplots(layout="constrained")
 
-    # TODO: if not adding the name  of the country next to the line (see commented out code) these plots don't need to define the variable as its not used
-    (line1,) = ax.plot(
-        decades, user_percentage_increase, label=header[1], linewidth=2.5, marker="o"
-    )
-    (line2,) = ax.plot(
-        decades, uk_percentage_increase, label=header[2], linewidth=2.5, marker="o"
-    )
+    ax.plot(decades, user_percentage_increase, label=header[1], linewidth=2.5, marker="o")
+    ax.plot(decades, uk_percentage_increase, label=header[2], linewidth=2.5, marker="o")
 
     # PLOT LABELLING
     # figure titles: https://matplotlib.org/stable/gallery/subplots_axes_and_figures/figure_title.html
@@ -242,38 +232,9 @@ def create_plot(
     ax.set_xlabel("Decade")
     ax.set_ylabel(f"{plot_type} Percentage Increase")
 
-    # PLOT LINE LEGEND - text overlapping
-    # Instead of a legend, I have added the country to the end of the lines
-    # Documentation for params: https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.text.html
-    # User Country
-    # ax.text(
-    #     x=len(decades) -1,
-    #     y=user_percentage_increase[-1],
-    #     s=f"  {header[1]}",
-    #     color=line1.get_color(),
-    #     fontweight="bold",
-    #     verticalalignment="center"
-    # )
-
-    # # UK
-    # ax.text(
-    #     x=len(decades) -1,
-    #     y=uk_percentage_increase[-1],
-    #     s=f"  {header[2]}",
-    #     color=line2.get_color(),
-    #     fontweight="bold",
-    #     verticalalignment="center"
-    # )
-
-    # LEGEND
-    # Legend outside of the plot area
-    # ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), borderaxespad=0)
-
+    # Legend
     ax.legend()
-
-    # Provides extra space on the right side of the x axis for the text at the end of the lines.
-    # ax.set_xlim(-0.5, len(decades) + 1)
-
+    
     # Don't display the top and right spines
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -282,7 +243,7 @@ def create_plot(
     ax.set_xticks(range(len(decades)), labels=decades, rotation=45, ha="right")
 
     fig.savefig(output_plot_file, bbox_inches="tight")
-    plt.show()
+    return fig
 
 
 def main() -> None:
