@@ -47,3 +47,7 @@ This runs all test files in the tests/ directory. To run a specific test file, a
 ```cmd
 pytest tests/test_roof_slates.py
 ```
+
+Tests marked with `@pytest.mark.mpl_image_compare` are compared to their baseline images in the `tests/baseline`
+directory. The repository’s `pytest.ini` enables `pytest-mpl` image comparisons by default, allowing you to run pytest
+tests without needing to add the `--mpl` flag.

@@ -59,3 +59,5 @@ The plots include the corresponding source URL and license attribution.
 * [pycountry](https://pypi.org/project/pycountry/) - lists and validates ISO country codes.
 * [pandas](https://pypi.org/project/pandas/) - reads and processes the CSV data.
 * [matplotlib](https://pypi.org/project/matplotlib/) - generates the plots.
+* [pytest-mpl](https://pytest-mpl.readthedocs.io/en/stable/) - compares test-generated plots with saved baseline images
+  to detect visual changes.
