@@ -60,6 +60,9 @@ def get_slate_size() -> int | None:
         if slate_size.lower() == "quit":
             return None
 
+        elif slate_size not in ["1", "2", "3"]:
+            print("Invalid slate size. Please enter 1, 2 or 3.\n")
+
         elif slate_size in ["1", "2", "3"]:
             return int(slate_size)
 

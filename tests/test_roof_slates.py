@@ -49,13 +49,15 @@ def test_get_slate_size_valid_input(monkeypatch):
     assert get_slate_size() == 1
 
 
-def test_get_slate_size_invalid_input(monkeypatch):
+def test_get_slate_size_invalid_input(monkeypatch, capsys):
     mock_input = Mock(side_effect=["a string", "1"])
     monkeypatch.setattr("builtins.input", mock_input)
 
     result = get_slate_size()
 
     assert result == 1
+    assert "Invalid slate size. Please enter 1, 2 or 3." in capsys.readouterr().out
+
     assert mock_input.call_count == 2
 
 
