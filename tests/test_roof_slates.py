@@ -2,7 +2,7 @@ from unittest.mock import Mock
 
 import pytest
 
-# Following python best practices, explicitly import only the required functions.
+# Following Python best practices, explicitly import only the required functions.
 from roof_slates.roof_slates import (
     calculate_slates_required,
     display_slate_requirements,
