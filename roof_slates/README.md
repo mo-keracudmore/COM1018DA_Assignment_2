@@ -4,6 +4,10 @@
 
 See Task 1: Roofing Slate Calculation in [Assignment Brief](../documentation/COM1018DA-Programming-Assignment-TWO-202627-V3.pdf)
 
+## Flowchart
+
+View the Roof Slates program flowchart: [PDF](../documentation/COM1018DA_Assignment_2_Flowchart.pdf). 
+
 ## About the Program
 
 This program estimates how many roof slates are needed based on the roof dimensions and selected slate size.
