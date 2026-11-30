@@ -83,12 +83,12 @@ def calculate_slates_required(
 
     # Calculate horizontal & vertical slates - ceil method used to round up value to nearest integer
     # Overlap calculated in vertical slates only
-    no_slates_horizontal: int = ceil(roof_length_cm / slate_length_cm)
-    no_slates_vertical: int = ceil(
+    num_slates_horizontal: int = ceil(roof_length_cm / slate_length_cm)
+    num_slates_vertical: int = ceil(
         (roof_height_cm - VERTICAL_OVERLAP_CM) / (slate_height_cm - VERTICAL_OVERLAP_CM)
     )
 
-    return no_slates_vertical, no_slates_horizontal, slate
+    return num_slates_vertical, num_slates_horizontal, slate
 
 
 def display_slate_requirements(
