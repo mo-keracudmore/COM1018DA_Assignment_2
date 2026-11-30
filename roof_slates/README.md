@@ -10,7 +10,7 @@ This program estimates how many roof slates are needed based on the roof dimensi
 
 ## Run the Program
 
-First, follow the environment setup instructions in the [root README](../README.md). From the repository root, run:
+First, follow the environment setup instructions in [DEVELOPMENT.md](../DEVELOPMENT.md). From the repository root, run:
 
 ```cmd
 python roof_slates/roof_slates.py

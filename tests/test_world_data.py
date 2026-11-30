@@ -32,7 +32,7 @@ def test_load_data_file_successful():
     expected_columns = ["Country Name", "Country Code", "Indicator Name", "Indicator Code"] + [
         str(year) for year in range(1960, 2026)
         ]
-    assert all(col in df.columns.tolist() for col in expected_columns), "DataFrame does not match expected columns"
+    assert df.columns.tolist() == expected_columns
 
 
 # Note this test doesn't use the pytest fixture for test data as it is directly testing the loader
