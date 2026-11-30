@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 import pytest
 
-# Following python best practices, explicitly import only the required functions.
+# Following Python best practices, explicitly import only the required functions.
 from world_data.world_data import (
     calculate_percentage_increase,
     create_plot,
@@ -19,8 +19,8 @@ TEST_DATA_FILE = INPUT_DATA_DIR / "test_csv_data.csv"
 LIST_COUNTRIES_EXPECTED_OUTPUT = EXPECTED_OUTPUT_DIR / "list_countries_output.txt"
 
 
-# TODO: decide if I should scope this to module as the file is only read and not updated
-# pytest fixture used to load test data from the CSV file, pytest will provide it to tests - avoids repeated loading in each test function
+# pytest fixture used to load test data from the CSV file, pytest will provide it to tests
+# avoids repeated loading in each test function
 @pytest.fixture
 def load_test_data():
     return load_data_file(TEST_DATA_FILE)
@@ -29,8 +29,10 @@ def load_test_data():
 # Note this test doesn't use the pytest fixture for test data as it is directly testing the loader
 def test_load_data_file_successful():
     df = load_data_file(TEST_DATA_FILE)
-    assert df is not None
-    # TODO check contents match
+    expected_columns = ["Country Name", "Country Code", "Indicator Name", "Indicator Code"] + [
+        str(year) for year in range(1960, 2026)
+        ]
+    assert all(col in df.columns.tolist() for col in expected_columns), "DataFrame does not match expected columns"
 
 
 # Note this test doesn't use the pytest fixture for test data as it is directly testing the loader
@@ -55,12 +57,13 @@ def test_validate_country_code_user_lists_countries(monkeypatch, load_test_data,
         encoding="utf-8"
     ).splitlines()
 
-    # check the output matches the expected list of countries followed by the selected country message from the second input
+    # check the output matches the expected list of countries followed by the selected country message from the
+    # second input
     assert output_lines == expected_country_lines + ["Selected country: ZWE"]
     assert result == "ZWE"
 
 
-def test_validate_country_code_valid_country_code_country_in_data_file(
+def test_validate_country_code_valid_code_and_country_in_data_file(
     monkeypatch, load_test_data, capsys
 ):
     mock_input = Mock(return_value="ZWE")
@@ -76,7 +79,7 @@ def test_validate_country_code_valid_country_code_country_in_data_file(
     assert result == "ZWE"
 
 
-# Use pytest parametrize to test multiple invalid input scenarios for validate_country_code function, following by a
+# Use pytest parametrize to test multiple invalid input scenarios for validate_country_code function, followed by a
 # valid input to complete the function
 @pytest.mark.parametrize(
     ("first_input", "expected_message"),
@@ -189,7 +192,7 @@ def test_calculate_percentage_increase(
     country_rows, uk_rows = get_country_rows(country_code, load_test_data)
     output_file = tmp_path / "results.txt"
 
-    calculate_percentage_increase(country_rows, uk_rows, str(output_file))
+    calculate_percentage_increase(country_rows, uk_rows, output_file)
 
     assert output_file.read_text(encoding="utf-8") == expected_text
 

@@ -84,9 +84,10 @@ def validate_country_code(population_data: pd.DataFrame, life_expectancy_data: p
                 print("Sorry there is no data for this country. Please try again.")
 
             # all year values are missing
-            # TODO this could be brittle if the data format changes - should I just be checking years in range of DECADES
             # Check if all year values are missing for either country by getting the country row and reading columns 4
-            # onwards (these columns correspond to the years)
+            # onwards (these columns correspond to the years).
+            # Note: If CSV layout changed, it would break this logic. It may be clearer to select year columns by their
+            # header rather than relying on column positions.
             elif (
                 population_country.iloc[0, 4:].isna().all()
                 or life_country.iloc[0, 4:].isna().all()
@@ -105,7 +106,7 @@ def get_country_rows(country_code: str, data_file: pd.DataFrame) -> tuple[pd.Dat
     return country_row, uk_row
 
 
-def calculate_percentage_increase(country_row: pd.DataFrame, uk_row: pd.DataFrame, output_file: str) -> None:
+def calculate_percentage_increase(country_row: pd.DataFrame, uk_row: pd.DataFrame, output_file: Path) -> None:
     """
     Calculates the percentage increase for each decade for the specified country and the UK,
     and writes the results to the output file.
@@ -139,7 +140,7 @@ def calculate_percentage_increase(country_row: pd.DataFrame, uk_row: pd.DataFram
         # START AND END YEAR MISSING
         # if both start & end years are missing, we can't replace with the average as this would return 0% increase
         if pd.isna(country_start) and pd.isna(country_end):
-            # if less than 2 values in year, skip the decade
+            # if less than 2 values in the decade, skip the decade
             if len(country_values) < 2:
                 continue
             # if there are 2 or more values, use the first and last values as the start and end years for calculation
@@ -164,7 +165,7 @@ def calculate_percentage_increase(country_row: pd.DataFrame, uk_row: pd.DataFram
         if pd.isna(uk_end):
             uk_end = uk_average
 
-        # calculate the pecentage increase for each country for the current decade
+        # calculate the percentage increase for each country for the current decade
         country_percentage_increase = (
             (country_end - country_start) / country_start
         ) * 100
@@ -179,7 +180,7 @@ def calculate_percentage_increase(country_row: pd.DataFrame, uk_row: pd.DataFram
             )
         )
 
-    # Writes the population increase data to an output file with headers of Decade, Country Name, and UK
+    # Writes the increase data to an output file with headers of Decade, Country Name, and UK
     # (plot values for percentage increase are saved to 2 decimal places)
     with open(output_file, "w") as f:
         f.write(f"Decade\t{country['Country Name']}\tUK\n")
@@ -243,6 +244,7 @@ def create_plot(file: Path, plot_type: str, output_plot_file: Path, source_url: 
     ax.set_xticks(range(len(decades)), labels=decades, rotation=45, ha="right")
 
     fig.savefig(output_plot_file, bbox_inches="tight")
+    # return the figure here to allow it to be used in test to compare with baseline figure
     return fig
 
 
