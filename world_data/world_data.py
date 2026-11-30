@@ -254,6 +254,9 @@ def main() -> None:
 
     user_country = validate_country_code(population_data, life_expectancy_data)
 
+    # Creates output directory if it doesn't exist already.
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
     user_row, uk_row = get_country_rows(user_country, population_data)
     calculate_percentage_increase(user_row, uk_row, POPULATION_OUTPUT_FILE)
     create_plot(
